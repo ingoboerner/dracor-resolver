@@ -176,10 +176,10 @@ def load_corpus(d: Path, registry_entry: dict | None) -> CorpusIndex:
     side_f = d / "side_commits.csv"
     if side_f.exists():
         for r in _read_csv(side_f):
-            if r["kind"] not in TEI_KINDS and r["change"] != "D":
-                continue
+            # A path that is deleted or now holds something other than TEI (e.g. an emptied
+            # file) leaves the TEI tree of that commit: both are stored as None.
             path = _intern(strings, r["path"])
-            f = None if r["change"] == "D" else File(
+            f = None if r["change"] == "D" or r["kind"] not in TEI_KINDS else File(
                 key=_intern(strings, r["key"]), path=path, blob=r["blob"],
                 id_in_file=_intern(strings, r.get("id_in_file") or ""),
                 id_method=_intern(strings, r.get("id_method") or ""))

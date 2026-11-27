@@ -17,6 +17,7 @@ C0 = "a" * 40
 C1 = "b1" + "0" * 38
 C2 = "c2" + "0" * 38
 SIDE = "d4" + "0" * 38
+SIDE2 = "d5" + "0" * 38
 AMB1 = "e5e5e5e1" + "0" * 32
 AMB2 = "e5e5e5e2" + "0" * 32
 
@@ -28,6 +29,7 @@ FILES = {
 3,{AMB1},2023-01-01T00:00:00+00:00,true,,
 4,{AMB2},2024-01-01T00:00:00+00:00,true,,
 ,{SIDE},2021-06-01T00:00:00+00:00,false,{C2},1
+,{SIDE2},2021-07-01T00:00:00+00:00,false,{C2},1
 """,
     "components.csv": """key,path,blob,from_seq,to_seq,kind,id_in_file,id_method
 tst000001,tei/old-name.xml,1111111111111111111111111111111111111111,0,0,tei,,legacy:X
@@ -41,6 +43,7 @@ README.md,README.md,7777777777777777777777777777777777777777,0,,other,,
     "side_commits.csv": f"""commit,base_seq,change,path,blob,key,kind,id_in_file,id_method
 {SIDE},1,M,tei/a b.xml,8888888888888888888888888888888888888888,tst000001,tei,tst000001,file
 {SIDE},1,D,tei/two.xml,,,tei,,
+{SIDE2},1,M,tei/a b.xml,e69de29bb2d1d6434b8b29ae775ad8c2e48c5391,tei/a b.xml,other,,
 """,
 }
 META = {"corpus": "tst", "repository": "https://github.com/dracor-org/tstdracor#dev", "branch": "dev",
@@ -138,6 +141,8 @@ class ResolverTest(unittest.TestCase):
         body = self.r(f"tst000001@{SIDE[:7]}", "application/json")[2]
         self.assertEqual((body["blob"][:4], body["date"][:4]), ("8888", "2021"))
         self.assertEqual(self.r(f"tst000002@{SIDE[:7]}", "application/json")[2]["error"], "not-found")
+        # emptied file on a side branch: no longer TEI
+        self.assertEqual(self.r(f"tst000001@{SIDE2[:7]}", "application/json")[2]["error"], "not-found")
 
     def test_errors(self):
         self.assertEqual(self.r("tst000001@zzz")[0], 400)
