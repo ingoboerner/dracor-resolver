@@ -125,3 +125,7 @@ RESOLVER.md describes the demonstrator in the DraCor API (dracor-api, branch
 - **Percent-encoded separators** (`%40`, `%3A`) work in the path.
 - **File paths** in GitHub URLs are percent-encoded.
 - **No load or refresh endpoint:** the service updates itself from the index repository.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
