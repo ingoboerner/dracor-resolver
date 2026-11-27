@@ -11,7 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from dracor_resolver.index import load_index  # noqa: E402
-from dracor_resolver.resolve import PROFILE_DOG, PROFILE_REPOSITORY, Resolver  # noqa: E402
+from dracor_resolver.resolve import PROFILE_DOG, PROFILE_REPOSITORY, Resolver, path_ref  # noqa: E402
 
 C0 = "a" * 40
 C1 = "b1" + "0" * 38
@@ -156,6 +156,17 @@ class ResolverTest(unittest.TestCase):
         self.assertEqual(self.r(f"tst000002@{C0}")[2]["error"], "not-found")
         st, _, body = self.r(f"tst000003@{C2}")
         self.assertEqual((st, body["error"], len(body["files"])), (300, "duplicate-id", 2))
+
+    def test_path_ref(self):
+        # per-object handle with template ${data}?${extension}
+        self.assertEqual(path_ref("tst000001", "b100000"), "tst000001@b100000")
+        self.assertEqual(path_ref("tst", "b100000"), "tst@b100000")
+        self.assertEqual(path_ref("tst000001", ""), "tst000001")
+        self.assertEqual(path_ref("tst000001", "utm_source=x"), "tst000001")
+        self.assertEqual(self.r(path_ref("tst000001", C0[:8]))[1]["Location"],
+                         f"https://github.com/dracor-org/tstdracor/blob/{C0}/tei/old-name.xml")
+        # a version in the path and in the query: not a valid commit
+        self.assertEqual(self.r(path_ref(f"tst000001@{C0[:8]}", C1[:7]))[0], 400)
 
     # ---- corpus versions
     def test_corpus_version(self):

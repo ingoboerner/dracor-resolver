@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 from .index import Commit, CorpusIndex, File, Index
 
@@ -74,6 +74,16 @@ def split_ref(ref: str) -> tuple[str, str | None]:
             name, commit = ref.split(sep, 1)
             return name, commit
     return ref, None
+
+
+def path_ref(ref: str, query: str) -> str:
+    """The reference of a `/id/{ref}` request. A bare query string (no `=`) is the version, as
+    produced by a per-object handle with the template `${data}?${extension}`:
+    `/id/ger000088?15a6661` -> `ger000088@15a6661`. Other query strings are ignored."""
+    version = unquote(query)
+    if not version or "=" in query:
+        return ref
+    return f"{ref}@{version}"
 
 
 def gh_path(path: str) -> str:

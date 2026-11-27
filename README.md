@@ -22,6 +22,7 @@ public DraCor API which commits are loaded. It needs no database and no credenti
 | `/id/{corpusname}` | `/id/ger` | the corpus DraCor has loaded |
 | `/id/{id}@{commit}` | `/id/ger000088@15a6661` | a play version |
 | `/id/{corpusname}@{commit}` | `/id/ger@15a6661` | a corpus version |
+| `/id/{id}?{commit}` | `/id/ger000088?15a6661` | the same; the form a per-object handle produces |
 | `/id?id={…}` | `/id?id=?ger000088:15a6661` | the same; the form a handle template produces |
 | `/id` | | the DraCor front page, or `/api/v1/info` for JSON |
 
@@ -122,6 +123,8 @@ RESOLVER.md describes the demonstrator in the DraCor API (dracor-api, branch
 - **Unversioned plays** are found by their ID prefix (via the index) and the play list of the
   API, not by `TEI/@xml:id` in the database. A play whose prefix the index doesn't know gives
   `404`.
+- **`/id/{id}?{commit}`:** a bare query string (without `=`) is read as the version, for
+  per-object handles with the template `${data}?${extension}`.
 - **Percent-encoded separators** (`%40`, `%3A`) work in the path.
 - **File paths** in GitHub URLs are percent-encoded.
 - **No load or refresh endpoint:** the service updates itself from the index repository.

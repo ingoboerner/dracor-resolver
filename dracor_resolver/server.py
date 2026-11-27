@@ -28,7 +28,7 @@ from urllib.parse import parse_qsl, unquote, urlsplit
 from . import __version__
 from .dracor import DracorApi
 from .index import Index, load_index
-from .resolve import Config, Resolver, Response
+from .resolve import Config, Resolver, Response, path_ref
 
 log = logging.getLogger("dracor_resolver")
 
@@ -127,7 +127,7 @@ def make_handler(resolver: Resolver, holder: IndexHolder):
                     ref = next((v for k, v in parse_qsl(parts.query, keep_blank_values=True) if k == "id"), "")
                     return resolver.resolve(ref, self.headers.get("Accept"), self.headers.get("Accept-Profile"))
                 if path.startswith(prefix + "/"):
-                    ref = unquote(path[len(prefix) + 1:])
+                    ref = path_ref(unquote(path[len(prefix) + 1:]), parts.query)
                     return resolver.resolve(ref, self.headers.get("Accept"), self.headers.get("Accept-Profile"))
             if path == "/health":
                 ok = holder.current is not None
